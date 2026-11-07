@@ -45,9 +45,9 @@ class AssessmentAppointment extends Appointment {
 //TODO find a way to link the information presented to the database, also needs to by dynamic if they end up changing info
 
 //Stores the coarse data (temporary)
-List<Appointment> getCourseData() {
+List<AssessmentAppointment> getCourseData() {
   //Create a list of appointments caleed assignements and set it to an empty array
-  List<Appointment> assessments = <Appointment>[];
+  List<AssessmentAppointment> assessments = <AssessmentAppointment>[];
 
   //add an object to the assignments list of type AssessmentAppointment
   //Curently static info, need to loop this in with the database
@@ -111,7 +111,7 @@ List<Appointment> getCourseData() {
     ),
   );
 
-    assessments.add(
+  assessments.add(
     AssessmentAppointment(
       startTime: DateTime(2026, 11, 08, 22, 59, 59),
       endTime: DateTime(2026, 11, 08, 23, 59, 59),
@@ -192,6 +192,79 @@ void assessmentPopup(BuildContext context, AssessmentAppointment assessment) {
   );
 }
 
+//loads the notification/upocoming page when the bell icon is clicked only shows events that are due within 24 hours
+void upcomingScreen(
+  BuildContext context,
+  List<AssessmentAppointment> assessment,
+) {
+  showDialog(
+    context: context,
+    builder: (context) {
+      return Dialog.fullscreen(
+        backgroundColor: Theme.of(context).colorScheme.shadow,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            //back  button pops context when clicked
+            Align(
+              alignment: Alignment.topLeft,
+              child: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+              ),
+            ),
+            //Upcoming events text
+            Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Text('Upcoming Events', style: TextStyle(fontSize: 24)),
+            ),
+
+            //list of upcoming items - only shows list items that are due in the next 24 hours
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40),
+                child: ListView.builder(
+                  itemCount: assessment.length,
+                  itemBuilder: (context, index) {
+                    //Filter to only show items due in the next 24 hours
+                    if (assessment[index].endTime
+                            .difference(DateTime.now())
+                            .inHours <=
+                        24) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: Center(
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(15),
+                              color: Theme.of(context).colorScheme.primary,
+                              child: Column(
+                                children: [
+                                  Text(assessment[index].assignmentName),
+                                  Text(
+                                    'Due in ${assessment[index].endTime.difference(DateTime.now()).inHours} hours',
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
 
 //Manage the drop downs and views within the _CalendarUIState class.
 class _CalendarUIState extends State<CalendarUI> {
@@ -221,6 +294,7 @@ class _CalendarUIState extends State<CalendarUI> {
               IconButton(
                 onPressed: () {
                   //TODO: Implement a notifications page
+                  upcomingScreen(context, getCourseData());
                 },
                 icon: const Icon(Icons.notification_important),
                 color: Theme.of(context).colorScheme.primary,
@@ -253,7 +327,6 @@ class _CalendarUIState extends State<CalendarUI> {
 
               //on tap allows popups to occur when the appointment item is clicked
               onTap: (CalendarTapDetails assessmentDetails) {
-
                 //If the appointment item is not null or empty and not in month view show popup
                 if (assessmentDetails.appointments != null &&
                     assessmentDetails.appointments!.isNotEmpty &&
@@ -262,7 +335,7 @@ class _CalendarUIState extends State<CalendarUI> {
                       assessmentDetails.appointments!.first;
                   assessmentPopup(context, assessment);
 
-                //else if it is in monthview then only allow the agenda item to trigger the popup not the month cell
+                  //else if it is in monthview then only allow the agenda item to trigger the popup not the month cell
                 } else if (assessmentDetails.appointments != null &&
                     assessmentDetails.appointments!.isNotEmpty &&
                     assessmentDetails.targetElement ==
@@ -279,5 +352,3 @@ class _CalendarUIState extends State<CalendarUI> {
     );
   }
 }
-
-
