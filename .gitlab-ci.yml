@@ -1,0 +1,30 @@
+# Official Flutter Docker container
+image: ghcr.io/cirruslabs/flutter:stable
+
+stages:
+  - quality
+  - test
+
+# Caches the dependencies between each run to make sure that it keeps the pipeline running fast
+cache:
+  key: flutter-$CI_COMMIT_REF_SLUG
+  paths:
+    - .dart_tool/
+    - .pub-cache/
+
+before_script:
+  - export PUB_CACHE=".pub-cache"
+  - flutter pub get
+
+# Checks the code style and checks for any static errors
+code_quality:
+  stage: quality
+  script:
+    - dart format --output=none --set-exit-if-changed .
+    - flutter analyze
+
+# Runs the custom widget and unit tests created
+unit_tests:
+  stage: test
+  script:
+    - flutter test
