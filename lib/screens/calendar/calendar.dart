@@ -255,6 +255,9 @@ void upcomingScreen(
                         ),
                       );
                     }
+                    else{
+                      return SizedBox( width: double.infinity);
+                    }
                   },
                 ),
               ),
