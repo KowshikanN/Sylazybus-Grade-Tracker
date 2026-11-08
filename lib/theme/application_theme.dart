@@ -37,8 +37,8 @@ class SylazyTheme {
       // Sets up nav bar including theme and colour way
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: cardGrey,
-        indicatorColor: indigoAccent.withOpacity(
-          0.22,
+        indicatorColor: indigoAccent.withValues(
+          alpha: 0.22,
         ), // Glowing pill for current active tab hover
         labelBehavior: NavigationDestinationLabelBehavior
             .alwaysShow, // Force tab text labels to always show,
