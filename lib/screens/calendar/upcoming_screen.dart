@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'appointment_structure.dart';
 
+import 'appointment_structure.dart';
 
 //loads the notification/upocoming page when the bell icon is clicked only shows events that are due within 24 hours
 void upcomingScreen(
@@ -64,9 +64,8 @@ void upcomingScreen(
                           ),
                         ),
                       );
-                    }
-                    else{
-                      return SizedBox( width: double.infinity);
+                    } else {
+                      return SizedBox(width: double.infinity);
                     }
                   },
                 ),

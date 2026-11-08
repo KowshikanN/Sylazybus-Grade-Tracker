@@ -21,7 +21,6 @@ class _CourseDataSource extends CalendarDataSource {
   }
 }
 
-
 //Manage the drop downs and views within the _CalendarUIState class.
 class _CalendarUIState extends State<CalendarUI> {
   //Default the calendar to the monthly view

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
 
-
 //Class to extend the appointment class that allows fields such as course, assignment name, due date, weight, grade, and status to be stored in an appointment object
 class AssessmentAppointment extends Appointment {
   //variables we want to store in the AssessmentAppointment
