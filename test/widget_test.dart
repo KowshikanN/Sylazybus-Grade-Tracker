@@ -1,30 +1,38 @@
-// // This is a basic Flutter widget test.
-// //
-// // To perform an interaction with a widget in your test, use the WidgetTester
-// // utility in the flutter_test package. For example, you can send tap and scroll
-// // gestures. You can also use WidgetTester to find child widgets in the widget
-// // tree, read text, and verify that the values of widget properties are correct.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sylazybus/main.dart';
 
-// import 'package:flutter/material.dart';
-// import 'package:flutter_test/flutter_test.dart';
+void main() {
+  testWidgets('Root navigation shell loads and switches tabs correctly', (
+    WidgetTester tester,
+  ) async {
+    // Pumps the root application widget into the test tester environment
+    await tester.pumpWidget(const SylazybusPlannerApp());
+    await tester.pumpAndSettle();
 
-// import 'package:sylazybus/main.dart';
+    // Verifies the initial state defaults to the Scan tab
+    expect(find.text('Upload Course Outline'), findsOneWidget);
+    expect(find.text('Document OCR & Upload'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
 
-// void main() {
-//   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-//     // Build our app and trigger a frame.
-//     await tester.pumpWidget(const MyApp());
+    // Simulates a tap the 'Grades' navigation destination
+    final gradesTab = find.text('Grades');
+    expect(gradesTab, findsOneWidget);
+    await tester.tap(gradesTab);
+    await tester.pumpAndSettle();
 
-//     // Verify that our counter starts at 0.
-//     expect(find.text('0'), findsOneWidget);
-//     expect(find.text('1'), findsNothing);
+    // Verifies the AppBar header and screen content switched to Grades
+    expect(find.text('Enrolled Courses & Grades'), findsOneWidget);
+    expect(find.text('Courses & Grade Tracker'), findsOneWidget);
 
-//     // Tap the '+' icon and trigger a frame.
-//     await tester.tap(find.byIcon(Icons.add));
-//     await tester.pump();
+    // Simulates a tap the 'Calendar' navigation destination
+    final calendarTab = find.text('Calendar');
+    expect(calendarTab, findsOneWidget);
+    await tester.tap(calendarTab);
+    await tester.pumpAndSettle();
 
-//     // Verify that our counter has incremented.
-//     expect(find.text('0'), findsNothing);
-//     expect(find.text('1'), findsOneWidget);
-//   });
-// }
+    // Verifies the AppBar header and screen content switched to Calendar
+    expect(find.text('Course Milestones & Schedule'), findsOneWidget);
+    expect(find.text('Calendar & Deadlines'), findsOneWidget);
+  });
+}
