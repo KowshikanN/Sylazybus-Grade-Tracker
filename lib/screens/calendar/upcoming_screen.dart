@@ -40,9 +40,13 @@ void upcomingScreen(
                   itemBuilder: (context, index) {
                     //Filter to only show items due in the next 24 hours
                     if (assessment[index].endTime
-                            .difference(DateTime.now())
-                            .inHours <=
-                        24) {
+                                .difference(DateTime.now())
+                                .inHours >=
+                            0 &&
+                        assessment[index].endTime
+                                .difference(DateTime.now())
+                                .inHours <=
+                            24) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: SizedBox(

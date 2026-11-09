@@ -7,8 +7,14 @@ void assessmentPopup(BuildContext context, AssessmentAppointment assessment) {
   showDialog(
     context: context,
     builder: (context) {
-      return Dialog.fullscreen(
-        backgroundColor: Theme.of(context).colorScheme.shadow,
+      return Dialog(
+        alignment: Alignment.topRight,
+        insetPadding: EdgeInsets.only(
+          top: MediaQuery.of(context).size.height * 0.05,
+          left: MediaQuery.of(context).size.width * 0.20,
+          right: MediaQuery.of(context).size.width * 0,
+        ),
+        backgroundColor: Theme.of(context).colorScheme.surface,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
