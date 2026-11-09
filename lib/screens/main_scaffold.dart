@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'calendar/calendar.dart';
+
 // Helper class to keep the tab data together
 class _NavDestinationItem {
   final String navLabel; // Label shown under the icon
@@ -62,9 +64,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
       outlineIcon: Icons.event_note_outlined,
       activeIcon: Icons.event_note,
       // TODO: Replace with calendar once completed
-      view: Center(
-        child: Text('Calendar & Deadlines', style: TextStyle(fontSize: 15)),
-      ),
+      view: CalendarUI(),
     ),
   ];
 
