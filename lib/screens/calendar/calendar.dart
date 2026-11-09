@@ -6,6 +6,7 @@ import 'package:syncfusion_flutter_calendar/calendar.dart';
 import 'assessment_popup.dart';
 import 'upcoming_screen.dart';
 import 'appointment_structure.dart';
+import 'export_screen.dart';
 
 //StatefulWidget for the Calendar UI Screen
 class CalendarUI extends StatefulWidget {
@@ -42,6 +43,7 @@ class _CalendarUIState extends State<CalendarUI> {
               TextButton(
                 onPressed: () {
                   //TODO: Implement a way to export the calendar to google calendar
+                  exportPopup(context);
                 },
                 child: const Text('Export'),
               ),
