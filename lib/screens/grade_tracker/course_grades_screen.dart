@@ -1,0 +1,228 @@
+import 'package:flutter/material.dart';
+
+import '../../data_models/course.dart';
+import '../../theme/application_theme.dart';
+
+class CourseGradesScreen extends StatefulWidget {
+  final Course course; // the course that was tapped
+
+  const CourseGradesScreen({super.key, required this.course});
+
+  @override
+  State<CourseGradesScreen> createState() => _CourseGradesScreenState();
+}
+
+class _CourseGradesScreenState extends State<CourseGradesScreen> {
+  // Formats a date like "Oct 19 2026"
+  String _formatDate(DateTime date) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${months[date.month - 1]} ${date.day} ${date.year}';
+  }
+
+  // Shows 20 instead of 20.0, but keeps 4.5 as 4.5
+  String _trim(double value) =>
+      value % 1 == 0 ? value.toStringAsFixed(0) : value.toString();
+
+  @override
+  Widget build(BuildContext context) {
+    final course = widget.course;
+    final grade = course.currentGrade;
+    final gradeText = grade == null ? '--' : '${grade.toStringAsFixed(1)}%';
+
+    return Scaffold(
+      appBar: AppBar(
+        centerTitle: true,
+        title: Column(
+          children: [
+            Text(course.code),
+            Text(
+              course.name,
+              style: const TextStyle(fontSize: 14, color: SylazyTheme.greyText),
+            ),
+          ],
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _buildStandingCard(course, gradeText),
+          const SizedBox(height: 24),
+
+          // Deliverables header + Add button
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Deliverables',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              FilledButton.icon(
+                onPressed: null, // TODO: Add Assessment (Step 5)
+                icon: const Icon(Icons.add),
+                label: const Text('Add'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          if (course.assessments.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Text(
+                'No assessments yet.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: SylazyTheme.greyText),
+              ),
+            ),
+
+          // One card per assessment
+          for (final assessment in course.assessments)
+            _buildAssessmentCard(assessment),
+        ],
+      ),
+    );
+  }
+
+  // "Current Course Standing" box at the top
+  Widget _buildStandingCard(Course course, String gradeText) {
+    return Card(
+      color: SylazyTheme.cardGrey,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Current Course Standing',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: _buildStatBox('Current Average', gradeText)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildStatBox(
+                    'Weight Completed',
+                    '${_trim(course.weightCompleted)}% / 100%',
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const OutlinedButton(
+              onPressed: null, // TODO: Final Exam Calculator (Step 6)
+              child: Text('Final Exam Calculator'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Small dark box with a label and a big value
+  Widget _buildStatBox(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: SylazyTheme.darkBackground,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: const TextStyle(color: SylazyTheme.greyText, fontSize: 12),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // One deliverable card
+  Widget _buildAssessmentCard(Assessment assessment) {
+    final isGraded = assessment.grade != null;
+    final dueText = assessment.dueDate == null
+        ? 'No due date'
+        : 'Due: ${_formatDate(assessment.dueDate!)}';
+
+    return Card(
+      color: SylazyTheme.cardGrey,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Tick if graded + name
+            Row(
+              children: [
+                Icon(
+                  isGraded ? Icons.check_box : Icons.check_box_outline_blank,
+                  size: 20,
+                  color: isGraded
+                      ? SylazyTheme.lavenderAccent
+                      : SylazyTheme.greyText,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    assessment.name,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Weight: ${_trim(assessment.weight)}% | $dueText',
+              style: const TextStyle(color: SylazyTheme.greyText),
+            ),
+            const SizedBox(height: 4),
+            // Score on the left, percentage on the right
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  isGraded
+                      ? 'Score: ${_trim(assessment.grade!)} / 100'
+                      : 'Score: - / 100',
+                  style: const TextStyle(color: SylazyTheme.greyText),
+                ),
+                Text(
+                  isGraded
+                      ? '${assessment.grade!.toStringAsFixed(1)}%'
+                      : 'Pending',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: isGraded
+                        ? SylazyTheme.lavenderAccent
+                        : SylazyTheme.greyText,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

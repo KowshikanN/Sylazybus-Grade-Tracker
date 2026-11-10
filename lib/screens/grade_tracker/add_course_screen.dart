@@ -71,10 +71,7 @@ class _AddCourseScreenState extends State<AddCourseScreen> {
           children: [
             TextFormField(
               controller: _titleController,
-              decoration: const InputDecoration(
-                labelText: 'Title',
-                hintText: 'Database Systems & Concepts',
-              ),
+              decoration: const InputDecoration(labelText: 'Title'),
               validator: _required,
             ),
             const SizedBox(height: 16),

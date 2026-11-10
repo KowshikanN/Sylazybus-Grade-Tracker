@@ -3,8 +3,14 @@ class Assessment {
   String name;
   double weight; // % of final grade, e.g. 20 = 20%
   double? grade; // % scored, null = not graded yet
+  DateTime? dueDate; // null = no due date given
 
-  Assessment({required this.name, required this.weight, this.grade});
+  Assessment({
+    required this.name,
+    required this.weight,
+    this.grade,
+    this.dueDate,
+  });
 }
 
 // A course and its assessments
