@@ -11,9 +11,24 @@ class Assessment {
 class Course {
   String code;
   String name;
+  String semester; // e.g. F26, empty if not given
   List<Assessment> assessments;
 
-  Course({required this.code, required this.name, required this.assessments});
+  Course({
+    required this.code,
+    required this.name,
+    this.semester = '',
+    required this.assessments,
+  });
+
+  // Total weight of assessments that have a grade (e.g. 35 = 35% done)
+  double get weightCompleted {
+    double total = 0;
+    for (final a in assessments) {
+      if (a.grade != null) total += a.weight;
+    }
+    return total;
+  }
 
   // Weighted average of graded assessments only
   double? get currentGrade {
