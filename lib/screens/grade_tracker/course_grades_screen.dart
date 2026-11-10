@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data_models/course.dart';
 import '../../theme/application_theme.dart';
+import 'assessment_form_screen.dart';
 
 class CourseGradesScreen extends StatefulWidget {
   final Course course; // the course that was tapped
@@ -35,6 +36,52 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
   // Shows 20 instead of 20.0, but keeps 4.5 as 4.5
   String _trim(double value) =>
       value % 1 == 0 ? value.toStringAsFixed(0) : value.toString();
+
+  // Total weight of all assessments except [skip]
+  double _weightUsedExcept(Assessment? skip) {
+    double total = 0;
+    for (final a in widget.course.assessments) {
+      if (!identical(a, skip)) total += a.weight;
+    }
+    return total;
+  }
+
+  Future<void> _addAssessment() async {
+    final newAssessment = await Navigator.push<Assessment>(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            AssessmentFormScreen(otherWeight: _weightUsedExcept(null)),
+      ),
+    );
+
+    if (newAssessment == null) return; // backed out
+
+    setState(() {
+      widget.course.assessments.add(newAssessment);
+    });
+  }
+
+  Future<void> _editAssessment(int index) async {
+    final existing = widget.course.assessments[index];
+
+    final updated = await Navigator.push<Assessment>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AssessmentFormScreen(
+          existing: existing,
+          otherWeight: _weightUsedExcept(existing),
+        ),
+      ),
+    );
+
+    if (updated == null) return; // backed out
+
+    setState(() {
+      // Swap the old assessment for the edited one
+      widget.course.assessments[index] = updated;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +117,7 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               FilledButton.icon(
-                onPressed: null, // TODO: Add Assessment (Step 5)
+                onPressed: _addAssessment,
                 icon: const Icon(Icons.add),
                 label: const Text('Add'),
               ),
@@ -88,9 +135,9 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
               ),
             ),
 
-          // One card per assessment
-          for (final assessment in course.assessments)
-            _buildAssessmentCard(assessment),
+          // One card per assessment (index needed for editing)
+          for (var i = 0; i < course.assessments.length; i++)
+            _buildAssessmentCard(course.assessments[i], i),
         ],
       ),
     );
@@ -157,8 +204,8 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
     );
   }
 
-  // One deliverable card
-  Widget _buildAssessmentCard(Assessment assessment) {
+  // One deliverable card, tap to edit
+  Widget _buildAssessmentCard(Assessment assessment, int index) {
     final isGraded = assessment.grade != null;
     final dueText = assessment.dueDate == null
         ? 'No due date'
@@ -167,60 +214,68 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
     return Card(
       color: SylazyTheme.cardGrey,
       margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Tick if graded + name
-            Row(
-              children: [
-                Icon(
-                  isGraded ? Icons.check_box : Icons.check_box_outline_blank,
-                  size: 20,
-                  color: isGraded
-                      ? SylazyTheme.lavenderAccent
-                      : SylazyTheme.greyText,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    assessment.name,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Weight: ${_trim(assessment.weight)}% | $dueText',
-              style: const TextStyle(color: SylazyTheme.greyText),
-            ),
-            const SizedBox(height: 4),
-            // Score on the left, percentage on the right
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  isGraded
-                      ? 'Score: ${_trim(assessment.grade!)} / 100'
-                      : 'Score: - / 100',
-                  style: const TextStyle(color: SylazyTheme.greyText),
-                ),
-                Text(
-                  isGraded
-                      ? '${assessment.grade!.toStringAsFixed(1)}%'
-                      : 'Pending',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _editAssessment(index),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Tick if graded + name + "Click To Edit"
+              Row(
+                children: [
+                  Icon(
+                    isGraded ? Icons.check_box : Icons.check_box_outline_blank,
+                    size: 20,
                     color: isGraded
                         ? SylazyTheme.lavenderAccent
                         : SylazyTheme.greyText,
                   ),
-                ),
-              ],
-            ),
-          ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      assessment.name,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  const Text(
+                    'Click To Edit',
+                    style: TextStyle(color: SylazyTheme.greyText, fontSize: 12),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Weight: ${_trim(assessment.weight)}% | $dueText',
+                style: const TextStyle(color: SylazyTheme.greyText),
+              ),
+              const SizedBox(height: 4),
+              // Score on the left, percentage on the right
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    isGraded
+                        ? 'Score: ${_trim(assessment.grade!)} / 100'
+                        : 'Score: - / 100',
+                    style: const TextStyle(color: SylazyTheme.greyText),
+                  ),
+                  Text(
+                    isGraded
+                        ? '${assessment.grade!.toStringAsFixed(1)}%'
+                        : 'Pending',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: isGraded
+                          ? SylazyTheme.lavenderAccent
+                          : SylazyTheme.greyText,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
