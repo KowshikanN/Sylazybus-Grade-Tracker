@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sylazybus/screens/grade_tracker/grade_tracker.dart';
 import 'calendar/calendar.dart';
+import 'scanner/scanner_screen.dart';
 
 // Helper class to keep the tab data together
 class _NavDestinationItem {
@@ -40,9 +41,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
       outlineIcon: Icons.document_scanner_outlined,
       activeIcon: Icons.document_scanner,
       // TODO: Replace with scanner once completed
-      view: Center(
-        child: Text('Document OCR & Upload', style: TextStyle(fontSize: 15)),
-      ),
+      view: ScannerScreen(),
     ),
 
     // Grade Tracker
