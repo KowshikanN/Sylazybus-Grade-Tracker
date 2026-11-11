@@ -118,7 +118,7 @@ List<AssessmentAppointment> getCourseData() {
       color: Colors.purple,
       course: 'CIS*1200',
       assignmentName: 'Midterm 1',
-      dueDate: 'Nov 12, 2026', 
+      dueDate: 'Nov 12, 2026',
       grade: 'Pending',
       status: 'Not submitted',
       weight: "50%%",
