@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data_models/course.dart';
 import '../../theme/application_theme.dart';
 import 'assessment_form_screen.dart';
+import 'final_exam_calculator_screen.dart';
 
 class CourseGradesScreen extends StatefulWidget {
   final Course course; // the course that was tapped
@@ -81,6 +82,16 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
       // Swap the old assessment for the edited one
       widget.course.assessments[index] = updated;
     });
+  }
+
+  void _openCalculator() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            FinalExamCalculatorScreen(course: widget.course),
+      ),
+    );
   }
 
   @override
@@ -170,8 +181,8 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            const OutlinedButton(
-              onPressed: null, // TODO: Final Exam Calculator (Step 6)
+            OutlinedButton(
+              onPressed: _openCalculator,
               child: Text('Final Exam Calculator'),
             ),
           ],
