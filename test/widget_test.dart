@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sylazybus/main.dart';
+import 'package:sylazybus/screens/grade_tracker/grade_tracker.dart';
 
 void main() {
   testWidgets('Root navigation shell loads and switches tabs correctly', (
@@ -23,7 +24,7 @@ void main() {
 
     // Verifies the AppBar header and screen content switched to Grades
     expect(find.text('Enrolled Courses & Grades'), findsOneWidget);
-    expect(find.text('Courses & Grade Tracker'), findsOneWidget);
+    expect(find.byType(GradeTrackerUI), findsOneWidget);
 
     // Simulates a tap the 'Calendar' navigation destination
     final calendarTab = find.text('Calendar');

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:sylazybus/screens/grade_tracker/grade_tracker.dart';
 import 'calendar/calendar.dart';
 
 // Helper class to keep the tab data together
@@ -52,9 +52,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
       outlineIcon: Icons.analytics_outlined,
       activeIcon: Icons.analytics,
       // TODO: Replace with grade tracker once completed
-      view: Center(
-        child: Text('Courses & Grade Tracker', style: TextStyle(fontSize: 15)),
-      ),
+      view: GradeTrackerUI(),
     ),
 
     // Calendar
