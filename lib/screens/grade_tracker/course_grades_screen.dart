@@ -88,8 +88,7 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) =>
-            FinalExamCalculatorScreen(course: widget.course),
+        builder: (context) => FinalExamCalculatorScreen(course: widget.course),
       ),
     );
   }

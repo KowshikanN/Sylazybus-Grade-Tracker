@@ -20,7 +20,9 @@ class _FinalExamCalculatorScreenState extends State<FinalExamCalculatorScreen> {
   late final _weight = TextEditingController(
     text:
         widget.course.assessments
-            .where((a) => a.grade == null && a.name.toLowerCase().contains('final'))
+            .where(
+              (a) => a.grade == null && a.name.toLowerCase().contains('final'),
+            )
             .map((a) => a.weight.toString())
             .firstOrNull ??
         '',
