@@ -30,8 +30,8 @@ class SyllabusParser {
     final StringBuffer fullText = StringBuffer();
     final tempDir = await getTemporaryDirectory();
 
-    // MIGHT CHANGE!!: Only check the first 4 pages to reduce processing time
-    final pagesToScan = document.pagesCount > 4 ? 4 : document.pagesCount;
+    // MIGHT CHANGE!!: Only check the first 10 pages to reduce processing time
+    final pagesToScan = document.pagesCount > 10 ? 10 : document.pagesCount;
 
     for (int i = 1; i <= pagesToScan; i++) {
       final page = await document.getPage(i);
@@ -93,70 +93,53 @@ class SyllabusParser {
     String fullOcrText,
     Course initalParsedDraft,
   ) async {
+    // Changed to 3.5 flash lite so we can use more tokens and more uptime
     final model = GenerativeModel(
-      model: 'gemini-3.5-flash',
+      model: 'gemini-3.5-flash-lite',
       apiKey: _geminiApiKey,
-      generationConfig: GenerationConfig(responseMimeType: 'application/json'),
-    );
-
-    // Finds the grading section so we don't send big chunks of text to the AI
-    String neededSection = fullOcrText;
-    final assessmentStart = fullOcrText.indexOf(
-      RegExp(
-        r'(?:4\s+ASSESSMENT|Assessment\s+Breakdown|Grading\s+Scheme|Evaluation\s+Scheme|Dates\s+and\s+Distribution)',
-        caseSensitive: false,
+      generationConfig: GenerationConfig(
+        responseMimeType: 'application/json',
+        // Temp at 0 so the AI doesnt create its own information and sticks to the documents
+        temperature: 0.0,
       ),
     );
-    if (assessmentStart != -1) {
-      neededSection = fullOcrText.substring(
-        assessmentStart > 200 ? assessmentStart - 200 : 0,
-      );
-    }
-
-    final draftJson = jsonEncode({
-      'code': initalParsedDraft.code,
-      'name': initalParsedDraft.name,
-      'semester': initalParsedDraft.semester,
-      'initialAssessments': initalParsedDraft.assessments
-          .map(
-            (a) => {
-              'name': a.name,
-              'weight': a.weight,
-              'dueDate': a.dueDate?.toIso8601String(),
-            },
-          )
-          .toList(),
-    });
 
     final prompt =
         '''
-You will be an academic course syllabus data extractor.
-You will need to analyze the following course outline text and extract all the information from the grading distribution table.
+Hey, this is a student calendar and grade tracking app. I need you to go through this university course outline and pull out every individual deliverable so students can track them.
 
-EXTREMEY IMPORTANT INSTRUCTION:
-Do NOT completly trust the first Regex Draft if they conflict with the text.
-Tables will often have column order like "Deliverable | Date | Weight". I need you to reconstruct each row by matching each assessment title directly with the specific percentage (%) that belongs to THAT EXACT item in the table row. Please do NOT shift percentages across rows.
-
-First Regex Draft:
-$draftJson
-
-Focused Syllabus Text:
+Here is the full text extracted from the syllabus:
 """
-$neededSection
+$fullOcrText
 """
 
-Requirements:
-1. "code": Course code for exmaple, "CIS*4030", "CIS*3150".
-2. "name": The official course title for example, "Mobile Computing", "Theory of Computation".
-3. "semester": The academic term for example, "Fall 2026".
-4. "assessments": The list of primary graded deliverables which include.
-   - "name": Clean assignment/exam title without percentage numbers or column labels.
-   - "weight": The exact number percentage that belongs to this exact item. The primary assessment weight components MUST sum to 100.0%.
-   - "dueDate": I need the ISO-8601 string if explicitly stated, or null if no due date is listed but try to look for the due dates when you can.
-   - Exclude the grading policy rules, passing thresholds for example, "must get at least 50%", or any late penalty descriptions.
+Please follow these guidelines when extracting the data:
+1. Course Info:
+   - Grab the course code for example "CIS*4030", "MATH*1200", course title, and semester term/year.
 
-I need you to respond ONLY with valid JSON:
+2. Please Make Sure to Break Down Every Recurring or Multi Part Deliverable (Do NOT leave them grouped):
+   - Every item in the "assessments" must be a single, actionable submission, test, or task—never a lumped summary category.
+   - I need you to check both the grading table AND the surrounding descriptions/schedules for any clues that a category actually consists of multiple tasks:
+     * Explicit sub-items for example like '+' breakdowns, Phase 1/2, or Milestones.
+     * Counts written in parentheses OR in sentences for example like "Assignments (4)", "complete nine of these", "weekly quizzes", or "submitted in 3 batches".
+   - If individual weights are listed for each of the part, use those exact numbers.
+   - If only one total percentage is given for multiple tasks, please divide that percentage evenly across the individual tasks for example, 20% split across 4 tasks = 5.0% each, or 10% split across 9 tasks = 1.11% each.
+   - Never output both the parent total AND the split sub-items meaning please make you there is no double-counting.
+
+3. You Need to Make Sure to Find the Due Dates Across the Whole Document:
+   - If the grading table just gives a week range for example like "Weeks 2-4" or leaves the date blank, scan the entire course schedule, calendar, and policy paragraphs to find the actual dates for each individual task or batch.
+   - Format all found dates as "YYYY-MM-DD" using the course year. If a deliverable truly has no specific date and you cannot find it anywhere in the outline for example like a presentation whose date depends on group sign-ups, leave "dueDate" as null.
+
+4. Check the Weights:
+   - Read the numbers directly from the syllabus text do not shift percentages between rows or guess any of the numbers.
+   - The sum of all items in "assessments" MUST add up to 100.0% within rounding.
+
+5. Ignore Any Policy Text:
+   - Do not include anything like minimum passing thresholds for example like "must score at least 50%", grading formulas, bonus marks, or late penalty rules.
+
+Please output ONLY a valid JSON object matching this exact schema, fill out the "mathCheck" first to verify your splits and dates before listing the assessments:
 {
+  "mathCheck": "Briefly list each grading category, how many individual deliverables it splits into, the weight per item, and where you found their dates.",
   "code": "string",
   "name": "string",
   "semester": "string",
@@ -164,7 +147,7 @@ I need you to respond ONLY with valid JSON:
     {
       "name": "string",
       "weight": 0.0,
-      "dueDate": null
+      "dueDate": "YYYY-MM-DD" or null
     }
   ]
 }
