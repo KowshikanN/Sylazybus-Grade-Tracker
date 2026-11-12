@@ -38,57 +38,57 @@ List<AssessmentAppointment> getCourseData() {
   assessments.add(
     AssessmentAppointment(
       //info that is shown on the calendar
-      startTime: DateTime(2026, 11, 08, 22, 59, 59),
-      endTime: DateTime(2026, 11, 08, 23, 59, 59),
+      startTime: DateTime(2026, 10, 05, 22, 59, 59),
+      endTime: DateTime(2026, 10, 05, 23, 59, 59),
       subject: ' CIS*4030 A1',
-      color: Colors.blue,
+      color: Colors.red,
       //info that is stored in the object (usefull when we click on it and want to see the info)
       course: 'CIS*4030',
       assignmentName: 'A1',
-      dueDate: 'Nov 8, 2026',
-      grade: 'Pending',
-      status: 'Not submitted',
-      weight: "5%",
+      dueDate: 'Oct 10, 2026',
+      grade: '80',
+      status: 'Submitted',
+      weight: "20%",
     ),
   );
 
   assessments.add(
     AssessmentAppointment(
-      startTime: DateTime(2026, 11, 08, 22, 59, 59),
-      endTime: DateTime(2026, 11, 08, 23, 59, 59),
-      subject: ' CIS*1200 Report',
+      startTime: DateTime(2026, 10, 22, 11, 30, 00),
+      endTime: DateTime(2026, 10, 22, 12, 30, 00),
+      subject: ' CIS*4030 Midterm',
       color: Colors.red,
-      course: 'CIS*1200',
-      assignmentName: 'Report',
-      dueDate: 'Nov 8, 2026',
-      grade: 'Pending',
-      status: 'Not submitted',
-      weight: "99%",
+      course: 'CIS*4030',
+      assignmentName: 'Midterm',
+      dueDate: 'Oct 22, 2026',
+      grade: '70',
+      status: 'Complete',
+      weight: "30%",
     ),
   );
   assessments.add(
     AssessmentAppointment(
-      startTime: DateTime(2026, 11, 08, 22, 59, 59),
-      endTime: DateTime(2026, 11, 08, 23, 59, 59),
+      startTime: DateTime(2026, 12, 12, 12, 00, 00),
+      endTime: DateTime(2026, 12, 12, 14, 00, 00),
+      subject: ' CIS*4030 Final',
+      color: Colors.red,
+      course: 'CIS*4030',
+      assignmentName: 'Final',
+      dueDate: 'Dec 10, 2026',
+      grade: 'Pending',
+      status: 'Not submitted',
+      weight: "50%",
+    ),
+  );
+  assessments.add(
+    AssessmentAppointment(
+      startTime: DateTime(2026, 11, 12, 22, 59, 59),
+      endTime: DateTime(2026, 11, 12, 23, 59, 59),
       subject: ' CIS*4150 Quiz 1',
-      color: Colors.yellow,
+      color: Colors.green,
       course: 'CIS*4150',
       assignmentName: 'Quiz 1',
-      dueDate: 'Nov 8, 2026',
-      grade: 'Pending',
-      status: 'Not submitted',
-      weight: "1%",
-    ),
-  );
-  assessments.add(
-    AssessmentAppointment(
-      startTime: DateTime(2026, 11, 08, 22, 59, 59),
-      endTime: DateTime(2026, 11, 08, 23, 59, 59),
-      subject: ' CIS*4000 Essay',
-      color: Colors.green,
-      course: 'CIS*4000',
-      assignmentName: 'Essay',
-      dueDate: 'Nov 8, 2026',
+      dueDate: 'Nov 12, 2026',
       grade: 'Pending',
       status: 'Not submitted',
       weight: "100%",
@@ -97,16 +97,46 @@ List<AssessmentAppointment> getCourseData() {
 
   assessments.add(
     AssessmentAppointment(
-      startTime: DateTime(2026, 11, 08, 22, 59, 59),
-      endTime: DateTime(2026, 11, 08, 23, 59, 59),
+      startTime: DateTime(2026, 11, 12, 22, 59, 59),
+      endTime: DateTime(2026, 11, 12, 23, 59, 59),
       subject: ' CIS*4300 Survey',
       color: Colors.orange,
       course: 'CIS*4300',
       assignmentName: 'Survey',
-      dueDate: 'Nov 8, 2026',
+      dueDate: 'Nov 12, 2026',
       grade: 'Pending',
       status: 'Not submitted',
       weight: "100%",
+    ),
+  );
+
+  assessments.add(
+    AssessmentAppointment(
+      startTime: DateTime(2026, 11, 12, 22, 59, 59),
+      endTime: DateTime(2026, 11, 12, 23, 59, 59),
+      subject: ' CIS*1200 Midterm 1',
+      color: Colors.purple,
+      course: 'CIS*1200',
+      assignmentName: 'Midterm 1',
+      dueDate: 'Nov 12, 2026',
+      grade: 'Pending',
+      status: 'Not submitted',
+      weight: "50%%",
+    ),
+  );
+
+  assessments.add(
+    AssessmentAppointment(
+      startTime: DateTime(2026, 11, 12, 12, 59, 59),
+      endTime: DateTime(2026, 11, 12, 12, 59, 59),
+      subject: ' CIS*1200 Midterm 2',
+      color: Colors.purple,
+      course: 'CIS*1200',
+      assignmentName: 'Midterm 2',
+      dueDate: 'Nov 12, 2026',
+      grade: 'Pending',
+      status: 'Not submitted',
+      weight: "50%",
     ),
   );
   return assessments;

@@ -5,7 +5,7 @@ import 'package:syncfusion_flutter_calendar/calendar.dart';
 
 import 'assessment_popup.dart';
 import 'upcoming_screen.dart';
-import 'appointment_structure.dart';
+import '../../data_models/appointment_structure.dart';
 import 'export_screen.dart';
 
 //StatefulWidget for the Calendar UI Screen
