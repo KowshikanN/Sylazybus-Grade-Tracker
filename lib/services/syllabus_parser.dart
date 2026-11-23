@@ -5,7 +5,8 @@ import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfx/pdfx.dart';
-import '../data_models/course.dart';
+// import '../data_models/course.dart';
+import '../../data_models/course_model.dart';
 
 class SyllabusParser {
   // Gets the api key that was given using --dart-define-from-file=.env

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../data_models/course.dart';
+// import '../../data_models/course.dart';
+import '../../data_models/course_model.dart';
 import 'scanner_screen.dart';
 
 // Review screen where user will manually verify inputted data by parsers
@@ -151,6 +152,8 @@ class _SyllabusReviewScreenState extends State<SyllabusReviewScreen> {
 
                 setState(() {
                   _items[index] = Assessment(
+                    // Added so that so it stays populated if _items is being read before _handleSave()
+                    code: item.code,
                     name: cleanName.isNotEmpty
                         ? cleanName
                         : 'Untitled Assessment',
