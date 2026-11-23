@@ -2,8 +2,10 @@ import 'dart:io';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../data_models/course.dart';
+// import '../../data_models/course.dart';
+import '../../data_models/course_model.dart';
 import '../../services/syllabus_parser.dart';
+import '../../services/database_service.dart';
 import 'syllabus_review_screen.dart';
 
 // Used for reading and writing any of the scanned course outlines
@@ -13,35 +15,73 @@ abstract class CourseRepository {
   Future<void> deleteCourse(String code);
 }
 
-// A temp course repository that will be used until SQLite compelted and added
-class MockCourseRepository implements CourseRepository {
-  static final MockCourseRepository _instance = MockCourseRepository._();
-  factory MockCourseRepository() => _instance;
-  MockCourseRepository._();
+// SQLite integration
+class SqliteCourseRepository implements CourseRepository {
+  final DatabaseService _db = DatabaseService.instance;
 
-  final List<Course> _coursesStorage = [];
-
+  // Gets all of the saved courses with their assessments
   @override
-  Future<List<Course>> getAllCourses() async =>
-      List.unmodifiable(_coursesStorage);
+  Future<List<Course>> getAllCourses() async {
+    return await _db.getCourses();
+  }
 
+  // Wil save a reviewed course and all of its deliverables under it
   @override
   Future<void> saveCourse(Course course) async {
-    final existingIndex = _coursesStorage.indexWhere(
-      (c) => c.code == course.code,
-    );
-    if (existingIndex != -1) {
-      _coursesStorage[existingIndex] = course;
-    } else {
-      _coursesStorage.add(course);
+    // Removes any existing course with the same code
+    await _db.deleteCourse(course.code);
+
+    //Adds the parent course into the courses table
+    await _db.addCourse(course.name, course.code, course.semester);
+
+    // Loops through all of the assessments and adds them to the assesment table
+    for (final a in course.assessments) {
+      await _db.addAssessment(
+        a.name,
+        course.code,
+        a.dueDate,
+        a.grade,
+        a.weight,
+      );
     }
   }
 
+  //Deetes courses by their course code
   @override
   Future<void> deleteCourse(String code) async {
-    _coursesStorage.removeWhere((c) => c.code == code);
+    await _db.deleteCourse(code);
   }
 }
+
+// // A temp course repository that will be used until SQLite compelted and added
+// class MockCourseRepository implements CourseRepository {
+//   static final MockCourseRepository _instance = MockCourseRepository._();
+//   factory MockCourseRepository() => _instance;
+//   MockCourseRepository._();
+
+//   final List<Course> _coursesStorage = [];
+
+//   @override
+//   Future<List<Course>> getAllCourses() async =>
+//       List.unmodifiable(_coursesStorage);
+
+//   @override
+//   Future<void> saveCourse(Course course) async {
+//     final existingIndex = _coursesStorage.indexWhere(
+//       (c) => c.code == course.code,
+//     );
+//     if (existingIndex != -1) {
+//       _coursesStorage[existingIndex] = course;
+//     } else {
+//       _coursesStorage.add(course);
+//     }
+//   }
+
+//   @override
+//   Future<void> deleteCourse(String code) async {
+//     _coursesStorage.removeWhere((c) => c.code == code);
+//   }
+// }
 
 class ScannerScreen extends StatefulWidget {
   const ScannerScreen({super.key});
@@ -51,7 +91,8 @@ class ScannerScreen extends StatefulWidget {
 }
 
 class _ScannerScreenState extends State<ScannerScreen> {
-  final CourseRepository _repo = MockCourseRepository();
+  // Changed from MockCourseRepository() to SqliteCourseRepository();
+  final CourseRepository _repo = SqliteCourseRepository();
   final ImagePicker _picker = ImagePicker();
   final SyllabusParser _parser = SyllabusParser();
 
