@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 
 import 'database.dart';
 
-
 // One assessment in a course (assignment, quiz, midterm...)
 class Assessment {
   int? id; //SQLite primary key
