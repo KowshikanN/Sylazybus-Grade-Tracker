@@ -29,7 +29,14 @@ void assessmentPopup(BuildContext context, AssessmentAppointment assessment) {
               ),
             ),
             //Assignment Name
-            Text(assessment.assignmentName, style: TextStyle(fontSize: 24)),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Text(
+                assessment.assignmentName,
+                style: TextStyle(fontSize: 24),
+                textAlign: TextAlign.center,
+              ),
+            ),
 
             //box containing the text about the assignment, scrollable if the screen is too small
             SizedBox(

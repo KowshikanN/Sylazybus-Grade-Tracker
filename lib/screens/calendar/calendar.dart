@@ -29,6 +29,24 @@ class _CalendarUIState extends State<CalendarUI> {
   //Created to know what view we are in
   CalendarController viewController = CalendarController();
 
+  //list of appointments
+  List<AssessmentAppointment> appointments = [];
+
+  //initializes the calendar with assessments
+  @override
+  void initState() {
+    super.initState();
+    loadAssessmentData();
+  }
+
+  //sets the state of the calendar when the assessment data is updated
+  Future<void> loadAssessmentData() async {
+    final assessmentData = await getCourseData();
+    setState(() {
+      appointments = assessmentData;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -49,9 +67,10 @@ class _CalendarUIState extends State<CalendarUI> {
               ),
               //Notification Button
               IconButton(
-                onPressed: () {
-                  //TODO: Implement a notifications page
-                  upcomingScreen(context, getCourseData());
+                onPressed: () async {
+                  final courseData = await getCourseData();
+                  if (!context.mounted) return;
+                  upcomingScreen(context, courseData);
                 },
                 icon: const Icon(Icons.notification_important),
                 color: Theme.of(context).colorScheme.primary,
@@ -73,7 +92,7 @@ class _CalendarUIState extends State<CalendarUI> {
                 CalendarView.day,
               ],
               //loads the data from the list into appointments
-              dataSource: _CourseDataSource(getCourseData()),
+              dataSource: _CourseDataSource(appointments),
 
               //setting while in the month view
               monthViewSettings: const MonthViewSettings(

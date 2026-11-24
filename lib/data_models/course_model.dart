@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
+import 'package:intl/intl.dart';
+
+import 'database.dart';
+
 
 // One assessment in a course (assignment, quiz, midterm...)
 class Assessment {
@@ -148,119 +152,85 @@ class AssessmentAppointment extends Appointment {
   });
 }
 
+//uses the course code to assign a different colour to an assessment using the course code
+Color codeToColor(int? courseId) {
+  if (courseId == null) {
+    return Colors.red;
+  }
+  int colorCode = courseId % 5;
+  Color appointmentColor = Colors.red;
+
+  switch (colorCode) {
+    case 0:
+      appointmentColor = Colors.red;
+      break;
+    case 1:
+      appointmentColor = Colors.blue;
+      break;
+    case 2:
+      appointmentColor = Colors.orange;
+      break;
+
+    case 3:
+      appointmentColor = Colors.green;
+      break;
+    case 4:
+      appointmentColor = Colors.purple;
+      break;
+  }
+
+  return appointmentColor;
+}
+
 //Helper fucntion to help convert a list of Courses from SQLite or memory into Calendar appointments
 List<AssessmentAppointment> getAppointmentsFromCourses(List<Course> courses) {
   return courses.expand((course) => course.appointments).toList();
 }
 
-//Temporary mock calendar data (kept this so existing calendar code continues working until SQLite is wired up)
-List<AssessmentAppointment> getCourseData() {
+//Loads appointments into a list to be called by the sfcalendar widget - uses sqflight database
+Future<List<AssessmentAppointment>> getCourseData() async {
+  //call the instance of the database and get all the assessments
+  final assessmentsDb = await DatabaseService.instance.getAllAssessments();
+
+  //list to store appointments in
   List<AssessmentAppointment> assessments = <AssessmentAppointment>[];
-
-  assessments.add(
-    AssessmentAppointment(
-      startTime: DateTime(2026, 10, 05, 22, 59, 59),
-      endTime: DateTime(2026, 10, 05, 23, 59, 59),
-      subject: ' CIS*4030 A1',
-      color: Colors.red,
-      course: 'CIS*4030',
-      assignmentName: 'A1',
-      dueDate: 'Oct 10, 2026',
-      grade: '80',
-      status: 'Submitted',
-      weight: '20%',
-    ),
-  );
-
-  assessments.add(
-    AssessmentAppointment(
-      startTime: DateTime(2026, 10, 22, 11, 30, 00),
-      endTime: DateTime(2026, 10, 22, 12, 30, 00),
-      subject: ' CIS*4030 Midterm',
-      color: Colors.red,
-      course: 'CIS*4030',
-      assignmentName: 'Midterm',
-      dueDate: 'Oct 22, 2026',
-      grade: '70',
-      status: 'Complete',
-      weight: '30%',
-    ),
-  );
-
-  assessments.add(
-    AssessmentAppointment(
-      startTime: DateTime(2026, 12, 12, 12, 00, 00),
-      endTime: DateTime(2026, 12, 12, 14, 00, 00),
-      subject: ' CIS*4030 Final',
-      color: Colors.red,
-      course: 'CIS*4030',
-      assignmentName: 'Final',
-      dueDate: 'Dec 10, 2026',
-      grade: 'Pending',
-      status: 'Not submitted',
-      weight: '50%',
-    ),
-  );
-
-  assessments.add(
-    AssessmentAppointment(
-      startTime: DateTime(2026, 11, 12, 22, 59, 59),
-      endTime: DateTime(2026, 11, 12, 23, 59, 59),
-      subject: ' CIS*4150 Quiz 1',
-      color: Colors.green,
-      course: 'CIS*4150',
-      assignmentName: 'Quiz 1',
-      dueDate: 'Nov 12, 2026',
-      grade: 'Pending',
-      status: 'Not submitted',
-      weight: '100%',
-    ),
-  );
-
-  assessments.add(
-    AssessmentAppointment(
-      startTime: DateTime(2026, 11, 12, 22, 59, 59),
-      endTime: DateTime(2026, 11, 12, 23, 59, 59),
-      subject: ' CIS*4300 Survey',
-      color: Colors.orange,
-      course: 'CIS*4300',
-      assignmentName: 'Survey',
-      dueDate: 'Nov 12, 2026',
-      grade: 'Pending',
-      status: 'Not submitted',
-      weight: '100%',
-    ),
-  );
-
-  assessments.add(
-    AssessmentAppointment(
-      startTime: DateTime(2026, 11, 12, 22, 59, 59),
-      endTime: DateTime(2026, 11, 12, 23, 59, 59),
-      subject: ' CIS*1200 Midterm 1',
-      color: Colors.purple,
-      course: 'CIS*1200',
-      assignmentName: 'Midterm 1',
-      dueDate: 'Nov 12, 2026',
-      grade: 'Pending',
-      status: 'Not submitted',
-      weight: '50%',
-    ),
-  );
-
-  assessments.add(
-    AssessmentAppointment(
-      startTime: DateTime(2026, 11, 12, 12, 59, 59),
-      endTime: DateTime(2026, 11, 12, 12, 59, 59),
-      subject: ' CIS*1200 Midterm 2',
-      color: Colors.purple,
-      course: 'CIS*1200',
-      assignmentName: 'Midterm 2',
-      dueDate: 'Nov 12, 2026',
-      grade: 'Pending',
-      status: 'Not submitted',
-      weight: '50%',
-    ),
-  );
-
+  for (final assessment in assessmentsDb!) {
+    //if there is no dueDate in the db then do not add it to the calendar
+    if (assessment.dueDate == null) {
+      continue;
+    }
+    assessments.add(
+      AssessmentAppointment(
+        subject: '${assessment.code} ${assessment.name}',
+        startTime: DateTime(
+          assessment.dueDate!.year,
+          assessment.dueDate!.month,
+          assessment.dueDate!.day,
+          22,
+          59,
+          59,
+        ),
+        endTime: DateTime(
+          assessment.dueDate!.year,
+          assessment.dueDate!.month,
+          assessment.dueDate!.day,
+          23,
+          59,
+          59,
+        ),
+        color: codeToColor(
+          await DatabaseService.instance.getCourseFromAssessment(
+            assessment.code,
+          ),
+        ),
+        course: assessment.code,
+        assignmentName: assessment.name,
+        dueDate: DateFormat('MMM d, yyyy').format(assessment.dueDate!),
+        grade: assessment.grade?.toString() ?? 'Pending',
+        status: assessment.status,
+        weight: '${assessment.weight}%',
+      ),
+    );
+  }
   return assessments;
 }
