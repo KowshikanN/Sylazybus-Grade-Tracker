@@ -2,12 +2,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sylazybus/main.dart';
 import 'package:sylazybus/screens/grade_tracker/grade_tracker.dart';
+*/
 
 void main() {
+  /*
   testWidgets('Root navigation shell loads and switches tabs correctly', (
     WidgetTester tester,
   ) async {
-    /*// Pumps the root application widget into the test tester environment
+    // Pumps the root application widget into the test tester environment
     await tester.pumpWidget(const SylazybusPlannerApp());
     await tester.pumpAndSettle();
 
@@ -35,6 +37,6 @@ void main() {
     // Verifies the AppBar header and screen content switched to Calendar
     expect(find.text('Course Milestones & Schedule'), findsOneWidget);
     //expect(find.text('Calendar & Deadlines'), findsOneWidget);
-    */
-  });
-}*/
+    
+  });*/
+}
