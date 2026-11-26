@@ -61,7 +61,7 @@
 //           REFERENCES $_courseTableName ($_courseCodeColumnName)
 //           ON DELETE CASCADE
 //           ON UPDATE CASCADE
-        
+
 //         )
 
 //     ''');
