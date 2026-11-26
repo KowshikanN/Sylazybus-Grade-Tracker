@@ -1,8 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
-import 'package:intl/intl.dart';
 
-import 'database.dart';
+// Will assigns a calendar color based on the course's SQLite ID
+Color codeToColor(int? courseId) {
+  if (courseId == null) return Colors.blue;
+  const palette = [
+    Colors.red,
+    Colors.blue,
+    Colors.orange,
+    Colors.green,
+    Colors.purple,
+  ];
+  return palette[courseId % palette.length];
+}
 
 // One assessment in a course (assignment, quiz, midterm...)
 class Assessment {
@@ -83,9 +93,9 @@ class Course {
     required this.code,
     required this.name,
     this.semester = '',
-    this.color = Colors.blue,
+    Color? color,
     required this.assessments,
-  }) {
+  }) : color = color ?? codeToColor(id) {
     //Automatically sync course code down to any assessments that don't have it set yet
     for (final a in assessments) {
       if (a.code.isEmpty && code.isNotEmpty) {
@@ -151,85 +161,90 @@ class AssessmentAppointment extends Appointment {
   });
 }
 
-//uses the course code to assign a different colour to an assessment using the course code
-Color codeToColor(int? courseId) {
-  if (courseId == null) {
-    return Colors.red;
-  }
-  int colorCode = courseId % 5;
-  Color appointmentColor = Colors.red;
-
-  switch (colorCode) {
-    case 0:
-      appointmentColor = Colors.red;
-      break;
-    case 1:
-      appointmentColor = Colors.blue;
-      break;
-    case 2:
-      appointmentColor = Colors.orange;
-      break;
-
-    case 3:
-      appointmentColor = Colors.green;
-      break;
-    case 4:
-      appointmentColor = Colors.purple;
-      break;
-  }
-
-  return appointmentColor;
-}
-
 //Helper fucntion to help convert a list of Courses from SQLite or memory into Calendar appointments
 List<AssessmentAppointment> getAppointmentsFromCourses(List<Course> courses) {
   return courses.expand((course) => course.appointments).toList();
 }
 
-//Loads appointments into a list to be called by the sfcalendar widget - uses sqflight database
-Future<List<AssessmentAppointment>> getCourseData() async {
-  //call the instance of the database and get all the assessments
-  final assessmentsDb = await DatabaseService.instance.getAllAssessments();
+// //uses the course code to assign a different colour to an assessment using the course code
+// Color codeToColor(int? courseId) {
+//   if (courseId == null) {
+//     return Colors.red;
+//   }
+//   int colorCode = courseId % 5;
+//   Color appointmentColor = Colors.red;
 
-  //list to store appointments in
-  List<AssessmentAppointment> assessments = <AssessmentAppointment>[];
-  for (final assessment in assessmentsDb!) {
-    //if there is no dueDate in the db then do not add it to the calendar
-    if (assessment.dueDate == null) {
-      continue;
-    }
-    assessments.add(
-      AssessmentAppointment(
-        subject: '${assessment.code} ${assessment.name}',
-        startTime: DateTime(
-          assessment.dueDate!.year,
-          assessment.dueDate!.month,
-          assessment.dueDate!.day,
-          22,
-          59,
-          59,
-        ),
-        endTime: DateTime(
-          assessment.dueDate!.year,
-          assessment.dueDate!.month,
-          assessment.dueDate!.day,
-          23,
-          59,
-          59,
-        ),
-        color: codeToColor(
-          await DatabaseService.instance.getCourseFromAssessment(
-            assessment.code,
-          ),
-        ),
-        course: assessment.code,
-        assignmentName: assessment.name,
-        dueDate: DateFormat('MMM d, yyyy').format(assessment.dueDate!),
-        grade: assessment.grade?.toString() ?? 'Pending',
-        status: assessment.status,
-        weight: '${assessment.weight}%',
-      ),
-    );
-  }
-  return assessments;
-}
+//   switch (colorCode) {
+//     case 0:
+//       appointmentColor = Colors.red;
+//       break;
+//     case 1:
+//       appointmentColor = Colors.blue;
+//       break;
+//     case 2:
+//       appointmentColor = Colors.orange;
+//       break;
+
+//     case 3:
+//       appointmentColor = Colors.green;
+//       break;
+//     case 4:
+//       appointmentColor = Colors.purple;
+//       break;
+//   }
+
+//   return appointmentColor;
+// }
+
+// //Helper fucntion to help convert a list of Courses from SQLite or memory into Calendar appointments
+// List<AssessmentAppointment> getAppointmentsFromCourses(List<Course> courses) {
+//   return courses.expand((course) => course.appointments).toList();
+// }
+
+// //Loads appointments into a list to be called by the sfcalendar widget - uses sqflight database
+// Future<List<AssessmentAppointment>> getCourseData() async {
+//   //call the instance of the database and get all the assessments
+//   final assessmentsDb = await DatabaseService.instance.getAllAssessments();
+
+//   //list to store appointments in
+//   List<AssessmentAppointment> assessments = <AssessmentAppointment>[];
+//   for (final assessment in assessmentsDb!) {
+//     //if there is no dueDate in the db then do not add it to the calendar
+//     if (assessment.dueDate == null) {
+//       continue;
+//     }
+//     assessments.add(
+//       AssessmentAppointment(
+//         subject: '${assessment.code} ${assessment.name}',
+//         startTime: DateTime(
+//           assessment.dueDate!.year,
+//           assessment.dueDate!.month,
+//           assessment.dueDate!.day,
+//           22,
+//           59,
+//           59,
+//         ),
+//         endTime: DateTime(
+//           assessment.dueDate!.year,
+//           assessment.dueDate!.month,
+//           assessment.dueDate!.day,
+//           23,
+//           59,
+//           59,
+//         ),
+//         color: codeToColor(
+//           await DatabaseService.instance.getCourseFromAssessment(
+//             assessment.code,
+//           ),
+//         ),
+//         course: assessment.code,
+//         assignmentName: assessment.name,
+//         dueDate: DateFormat('MMM d, yyyy').format(assessment.dueDate!),
+//         grade: assessment.grade?.toString() ?? 'Pending',
+//         status: assessment.status,
+//         weight: '${assessment.weight}%',
+//       ),
+//     );
+//   }
+//   return assessments;
+// }

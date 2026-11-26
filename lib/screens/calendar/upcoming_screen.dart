@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../data_models/appointment_structure.dart';
+// import '../../data_models/appointment_structure.dart';
+import '../../data_models/course_model.dart';
 import '../../theme/application_theme.dart';
 
 //loads the notification/upocoming page when the bell icon is clicked only shows events that are due within 24 hours

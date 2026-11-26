@@ -5,14 +5,16 @@ import 'package:syncfusion_flutter_calendar/calendar.dart';
 
 import 'assessment_popup.dart';
 import 'upcoming_screen.dart';
-import '../../data_models/appointment_structure.dart';
+// import '../../data_models/appointment_structure.dart';
+import '../../data_models/course_model.dart';
 import 'export_screen.dart';
+import '../../services/database_service.dart';
 
 //StatefulWidget for the Calendar UI Screen
 class CalendarUI extends StatefulWidget {
   const CalendarUI({super.key});
   @override
-  State<CalendarUI> createState() => _CalendarUIState();
+  State<CalendarUI> createState() => CalendarUIState();
 }
 
 //Class to generate a dataSource for the calendar
@@ -23,7 +25,7 @@ class _CourseDataSource extends CalendarDataSource {
 }
 
 //Manage the drop downs and views within the _CalendarUIState class.
-class _CalendarUIState extends State<CalendarUI> {
+class CalendarUIState extends State<CalendarUI> {
   //Default the calendar to the monthly view
   CalendarView selectedView = CalendarView.month;
   //Created to know what view we are in
@@ -39,9 +41,11 @@ class _CalendarUIState extends State<CalendarUI> {
     loadAssessmentData();
   }
 
-  //sets the state of the calendar when the assessment data is updated
+  // Loads the courses from SQLite and then converts them into Syncfusion calendar appointments
   Future<void> loadAssessmentData() async {
-    final assessmentData = await getCourseData();
+    final courses = await DatabaseService.instance.getCourses();
+    final assessmentData = getAppointmentsFromCourses(courses);
+    if (!mounted) return;
     setState(() {
       appointments = assessmentData;
     });
@@ -67,10 +71,8 @@ class _CalendarUIState extends State<CalendarUI> {
               ),
               //Notification Button
               IconButton(
-                onPressed: () async {
-                  final courseData = await getCourseData();
-                  if (!context.mounted) return;
-                  upcomingScreen(context, courseData);
+                onPressed: () {
+                  upcomingScreen(context, List.of(appointments));
                 },
                 icon: const Icon(Icons.notification_important),
                 color: Theme.of(context).colorScheme.primary,

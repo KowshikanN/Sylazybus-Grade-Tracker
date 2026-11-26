@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
-import '../../data_models/appointment_structure.dart';
+// import '../../data_models/appointment_structure.dart';
+import '../../data_models/course_model.dart';
 
 //loads the popup so we can call it in the sfCalander widget
 void assessmentPopup(BuildContext context, AssessmentAppointment assessment) {
