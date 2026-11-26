@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
-import '../../data_models/appointment_structure.dart';
+// import '../../data_models/appointment_structure.dart';
+import '../../data_models/course_model.dart';
 
 //loads the popup so we can call it in the sfCalander widget
 void assessmentPopup(BuildContext context, AssessmentAppointment assessment) {
@@ -29,7 +29,14 @@ void assessmentPopup(BuildContext context, AssessmentAppointment assessment) {
               ),
             ),
             //Assignment Name
-            Text(assessment.assignmentName, style: TextStyle(fontSize: 24)),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Text(
+                assessment.assignmentName,
+                style: TextStyle(fontSize: 24),
+                textAlign: TextAlign.center,
+              ),
+            ),
 
             //box containing the text about the assignment, scrollable if the screen is too small
             SizedBox(

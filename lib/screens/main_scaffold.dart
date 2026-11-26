@@ -32,6 +32,9 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
   // 0 = Scan, 1 = Grades, 2 = Calendar
   int _activeTabIndex = 0;
 
+  // A key that will do a SQLite reload when switching to the Calendar tab
+  final GlobalKey<CalendarUIState> _calendarKey = GlobalKey<CalendarUIState>();
+
   // List of the 3 tabs
   late final List<_NavDestinationItem> _tabDestinations = [
     // Scanner
@@ -40,7 +43,6 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
       headerTitle: 'Upload Course Outline',
       outlineIcon: Icons.document_scanner_outlined,
       activeIcon: Icons.document_scanner,
-      // TODO: Replace with scanner once completed
       view: ScannerScreen(),
     ),
 
@@ -50,18 +52,16 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
       headerTitle: 'Enrolled Courses & Grades',
       outlineIcon: Icons.analytics_outlined,
       activeIcon: Icons.analytics,
-      // TODO: Replace with grade tracker once completed
       view: GradeTrackerUI(),
     ),
 
     // Calendar
-    const _NavDestinationItem(
+    _NavDestinationItem(
       navLabel: 'Calendar',
       headerTitle: 'Course Milestones & Schedule',
       outlineIcon: Icons.event_note_outlined,
       activeIcon: Icons.event_note,
-      // TODO: Replace with calendar once completed
-      view: CalendarUI(),
+      view: CalendarUI(key: _calendarKey),
     ),
   ];
 
@@ -71,6 +71,11 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
     setState(() {
       _activeTabIndex = index;
     });
+
+    // Reloads the calendar appointments from SQLite whenever the Calendar tab is opened so it loads in
+    if (index == 2) {
+      _calendarKey.currentState?.loadAssessmentData();
+    }
   }
 
   @override

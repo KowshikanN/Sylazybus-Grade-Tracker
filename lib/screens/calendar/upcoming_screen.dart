@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../data_models/appointment_structure.dart';
+// import '../../data_models/appointment_structure.dart';
+import '../../data_models/course_model.dart';
+import '../../theme/application_theme.dart';
 
 //loads the notification/upocoming page when the bell icon is clicked only shows events that are due within 24 hours
 void upcomingScreen(
@@ -10,6 +12,8 @@ void upcomingScreen(
   showDialog(
     context: context,
     builder: (context) {
+      //used to sort the assessments by endtime for when we display them in the list
+      assessment.sort((a, b) => a.endTime.compareTo(b.endTime));
       return Dialog.fullscreen(
         backgroundColor: Theme.of(context).colorScheme.shadow,
         child: Column(
@@ -34,7 +38,7 @@ void upcomingScreen(
             //list of upcoming items - only shows list items that are due in the next 24 hours
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 40),
+                padding: const EdgeInsets.symmetric(horizontal: 15),
                 child: ListView.builder(
                   itemCount: assessment.length,
                   itemBuilder: (context, index) {
@@ -47,24 +51,38 @@ void upcomingScreen(
                                 .difference(DateTime.now())
                                 .inHours <=
                             24) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: Center(
-                            child: Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(15),
-                              color: Theme.of(context).colorScheme.primary,
-                              child: Column(
-                                children: [
-                                  Text(assessment[index].assignmentName),
-                                  Text(
-                                    'Due in ${assessment[index].endTime.difference(DateTime.now()).inHours} hours',
-                                  ),
-                                ],
+                      return Card(
+                        color: SylazyTheme.cardGrey,
+                        margin: const EdgeInsets.only(bottom: 12),
+                        clipBehavior: Clip.antiAlias,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                assessment[index].assignmentName,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Weight: ${assessment[index].weight}',
+                                style: const TextStyle(
+                                  color: SylazyTheme.greyText,
+                                ),
+                              ),
+                              Text(
+                                'Due in: ${assessment[index].endTime.difference(DateTime.now()).inHours} hours',
+                                style: const TextStyle(
+                                  color: SylazyTheme.greyText,
+                                ),
+                              ),
+
+                              // Only show semester if one was entered
+                            ],
                           ),
                         ),
                       );
