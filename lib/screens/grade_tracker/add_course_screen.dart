@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:sqflite/sqflite.dart'; // for DatabaseException
 
-import '../../data_models/course.dart';
+import '../../services/database_service.dart';
 
 class AddCourseScreen extends StatefulWidget {
   const AddCourseScreen({super.key});
@@ -33,13 +34,25 @@ class _AddCourseScreenState extends State<AddCourseScreen> {
     // Runs every field's validator; stops if any fail
     if (!_formKey.currentState!.validate()) return;
 
-    final course = Course(
-      code: _codeController.text.trim().toUpperCase(),
-      name: _titleController.text.trim(),
-      semester: _semesterController.text.trim().toUpperCase(),
-      assessments: [],
-    );
+    final code = _codeController.text.trim().toUpperCase();
 
+    try {
+      await DatabaseService.instance.addCourse(
+        _titleController.text.trim(),
+        code,
+        _semesterController.text.trim().toUpperCase(),
+      );
+    } on DatabaseException catch (e) {
+      // Course code is UNIQUE in the DB, so duplicates throw
+      if (!mounted) return;
+      final msg = e.isUniqueConstraintError()
+          ? '$code already exists'
+          : 'Could not save course';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      return;
+    }
+
+    if (!mounted) return;
     // "Course Created!" message, waits until user taps Continue
     await showDialog(
       context: context,
@@ -56,8 +69,8 @@ class _AddCourseScreenState extends State<AddCourseScreen> {
     );
 
     if (!mounted) return;
-    // Close this page and send the new course back to the main page
-    Navigator.pop(context, course);
+    // Tell the grade tracker a course was added so it reloads
+    Navigator.pop(context, true);
   }
 
   @override

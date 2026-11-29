@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../data_models/course.dart';
+import '../../data_models/course_model.dart';
+import '../../services/database_service.dart';
 import '../../theme/application_theme.dart';
 import 'assessment_form_screen.dart';
 import 'final_exam_calculator_screen.dart';
@@ -38,6 +39,16 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
   String _trim(double value) =>
       value % 1 == 0 ? value.toStringAsFixed(0) : value.toString();
 
+  
+  final _db = DatabaseService.instance;
+
+  // Re-reads this course's assessments from SQLite after any change
+  Future<void> _reload() async {
+    final fresh = await _db.getCourseAssessments(widget.course.code);
+    if (!mounted) return;
+    setState(() => widget.course.assessments = fresh);
+  }
+
   // Total weight of all assessments except [skip]
   double _weightUsedExcept(Assessment? skip) {
     double total = 0;
@@ -47,20 +58,24 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
     return total;
   }
 
-  Future<void> _addAssessment() async {
-    final newAssessment = await Navigator.push<Assessment>(
+Future<void> _addAssessment() async {
+    final a = await Navigator.push<Assessment>(
       context,
       MaterialPageRoute(
         builder: (context) =>
             AssessmentFormScreen(otherWeight: _weightUsedExcept(null)),
       ),
     );
+    if (a == null) return; // backed out
 
-    if (newAssessment == null) return; // backed out
-
-    setState(() {
-      widget.course.assessments.add(newAssessment);
-    });
+    await _db.addAssessment(
+      a.name,
+      widget.course.code,
+      a.dueDate,
+      a.grade,
+      a.weight,
+    );
+    await _reload();
   }
 
   Future<void> _editAssessment(int index) async {
@@ -75,13 +90,48 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
         ),
       ),
     );
-
     if (updated == null) return; // backed out
 
-    setState(() {
-      // Swap the old assessment for the edited one
-      widget.course.assessments[index] = updated;
-    });
+    // The form builds a new object, so carry the DB id over
+    updated.id = existing.id;
+    await _db.updateAssessment(updated);
+    await _reload();
+  }
+
+  // Yes/No dialog, returns true if user confirmed
+  Future<bool> _confirmDelete(String what) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Delete $what?'),
+        content: const Text('This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
+  Future<void> _deleteAssessment(Assessment a) async {
+    if (!await _confirmDelete(a.name)) return;
+    await _db.deleteAssessment(a);
+    await _reload();
+  }
+
+  Future<void> _deleteCourse() async {
+    if (!await _confirmDelete(widget.course.code)) return;
+    // ON DELETE CASCADE removes its assessments too
+    await _db.deleteCourse(widget.course.code);
+    if (!mounted) return;
+    Navigator.pop(context); // grade tracker reloads on return
   }
 
   void _openCalculator() {
@@ -111,6 +161,13 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            tooltip: 'Delete Course',
+            onPressed: _deleteCourse,
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -227,6 +284,7 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _editAssessment(index),
+        onLongPress: () => _deleteAssessment(assessment),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
@@ -250,7 +308,7 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
                     ),
                   ),
                   const Text(
-                    'Click To Edit',
+                    'Tap to edit | Long press to delete',
                     style: TextStyle(color: SylazyTheme.greyText, fontSize: 12),
                   ),
                 ],
