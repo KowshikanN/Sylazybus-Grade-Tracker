@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:device_calendar/device_calendar.dart';
 import '../../data_models/course_model.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
 
 //the exportPopup that asks the user if they want to export the calendar to their Google Calendar after clicking the export button
 void exportPopup(
@@ -14,8 +16,8 @@ void exportPopup(
         title: Text('Export'),
         content: Text(
           appointments.isEmpty
-              ? 'There are no assesments to export please import them!'
-              : 'Do you want to export ${appointments.length} assesments to calendar your device Calendar?',
+              ? 'There are no assessments to export please import them!'
+              : 'Do you want to export ${appointments.length} assessments to calendar your device Calendar?',
         ),
         actions: [
           Row(
@@ -48,8 +50,68 @@ void exportPopup(
 Future<void> _exportToDeviceCalendar(
   BuildContext context,
   List<AssessmentAppointment> appointments,
-) async {}
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final calendarPlugin = DeviceCalendarPlugin();
 
-//TODO below
-//Might need timezones from timezone package because device_calendar needs TZDateTime from timezone.
-//complete the function to allow for export.
+  // Requests for the calendar permission if it is not already given by user
+  var statusOfPermissions = await calendarPlugin.hasPermissions();
+  if (statusOfPermissions.isSuccess && !(statusOfPermissions.data ?? false)) {
+    statusOfPermissions = await calendarPlugin.requestPermissions();
+  }
+  if (!statusOfPermissions.isSuccess || !(statusOfPermissions.data ?? false)) {
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Calendar permission were denied.')),
+    );
+    return;
+  }
+
+  // Finds the default calendar that can be edited or it will fall back to first editable calendar
+  final calendarsResult = await calendarPlugin.retrieveCalendars();
+  final calendarsEditable = (calendarsResult.data ?? [])
+      .where((cal) => cal.isReadOnly == false && cal.id != null)
+      .toList();
+
+  if (calendarsEditable.isEmpty) {
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('No editable calendar found on this device.'),
+      ),
+    );
+    return;
+  }
+
+  final targetCalendar = calendarsEditable.firstWhere(
+    (cal) => cal.isDefault == true,
+    orElse: () => calendarsEditable.first,
+  );
+
+  // Initializes the timezone database before creating the TZDateTime objects
+  tz.initializeTimeZones();
+
+  // Adds each of the assessment to the target calendar
+  int exportedCount = 0;
+  for (final assessment in appointments) {
+    final event = Event(
+      targetCalendar.id,
+      title: '${assessment.course}: ${assessment.assignmentName}',
+      description:
+          'Weight: ${assessment.weight} | Status: ${assessment.status}',
+      start: tz.TZDateTime.from(assessment.startTime, tz.local),
+      end: tz.TZDateTime.from(assessment.endTime, tz.local),
+    );
+
+    final result = await calendarPlugin.createOrUpdateEvent(event);
+    if (result?.isSuccess == true) {
+      exportedCount++;
+    }
+  }
+
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text(
+        'Exported $exportedCount assessment(s) to ${targetCalendar.name ?? "Calendar"}.',
+      ),
+    ),
+  );
+}
