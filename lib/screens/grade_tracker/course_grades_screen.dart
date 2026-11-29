@@ -39,7 +39,6 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
   String _trim(double value) =>
       value % 1 == 0 ? value.toStringAsFixed(0) : value.toString();
 
-  
   final _db = DatabaseService.instance;
 
   // Re-reads this course's assessments from SQLite after any change
@@ -58,7 +57,7 @@ class _CourseGradesScreenState extends State<CourseGradesScreen> {
     return total;
   }
 
-Future<void> _addAssessment() async {
+  Future<void> _addAssessment() async {
     final a = await Navigator.push<Assessment>(
       context,
       MaterialPageRoute(
