@@ -81,10 +81,13 @@ Future<void> _exportToDeviceCalendar(
     return;
   }
 
-  final targetCalendar = calendarsEditable.firstWhere(
-    (cal) => cal.isDefault == true,
-    orElse: () => calendarsEditable.first,
-  );
+  Calendar targetCalendar = calendarsEditable.first;
+  for (final cal in calendarsEditable) {
+    if (cal.isDefault == true) {
+      targetCalendar = cal;
+      break;
+    }
+  }
 
   // Initializes the timezone database before creating the TZDateTime objects
   tz.initializeTimeZones();
