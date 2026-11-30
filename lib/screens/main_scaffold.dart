@@ -35,6 +35,10 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
   // A key that will do a SQLite reload when switching to the Calendar tab
   final GlobalKey<CalendarUIState> _calendarKey = GlobalKey<CalendarUIState>();
 
+  // A key that will do a SQLite reload when switching to the Grade Tracker tab
+  final GlobalKey<GradeTrackerUIState> _gradeKey =
+      GlobalKey<GradeTrackerUIState>();
+
   // List of the 3 tabs
   late final List<_NavDestinationItem> _tabDestinations = [
     // Scanner
@@ -47,12 +51,12 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
     ),
 
     // Grade Tracker
-    const _NavDestinationItem(
+    _NavDestinationItem(
       navLabel: 'Grades',
       headerTitle: 'Enrolled Courses & Grades',
       outlineIcon: Icons.analytics_outlined,
       activeIcon: Icons.analytics,
-      view: GradeTrackerUI(),
+      view: GradeTrackerUI(key: _gradeKey),
     ),
 
     // Calendar
@@ -71,6 +75,11 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
     setState(() {
       _activeTabIndex = index;
     });
+
+    // Reloads the courses from SQLite whenever the Grade Tracker tab is opened so it loads in any new courses that were added
+    if (index == 1) {
+      _gradeKey.currentState?.loadCourses();
+    }
 
     // Reloads the calendar appointments from SQLite whenever the Calendar tab is opened so it loads in
     if (index == 2) {
