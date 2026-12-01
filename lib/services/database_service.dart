@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'notification_service.dart';
 
 import '../data_models/course_model.dart';
 
@@ -26,6 +27,11 @@ class DatabaseService {
   final String _assessmentGradeColumnName = "grade";
 
   DatabaseService._constructor();
+
+  // Rebuilds the 24h reminders whenever assessments change
+  void _resyncNotifications() {
+    NotificationService.instance.syncNotifications();
+  }
 
   Future<Database> get database async {
     if (_db != null) return _db!;
@@ -119,7 +125,7 @@ class DatabaseService {
     String oldCourseCode,
   ) async {
     final db = await database;
-    return await db.update(
+    final result = await db.update(
       _courseTableName,
       {
         _courseNameColumnName: courseName,
@@ -129,16 +135,20 @@ class DatabaseService {
       where: '$_courseCodeColumnName = ?',
       whereArgs: [oldCourseCode],
     );
+    _resyncNotifications(); // course code appears in reminder titles
+    return result;
   }
 
   //deletes a course using the coursecode
   Future<int> deleteCourse(String courseCode) async {
     final db = await database;
-    return await db.delete(
+    final result = await db.delete(
       _courseTableName,
       where: '$_courseCodeColumnName = ?',
       whereArgs: [courseCode],
     );
+    _resyncNotifications(); // course code appears in reminder titles
+    return result;
   }
 
   //add an assessment
@@ -150,13 +160,15 @@ class DatabaseService {
     double? weight,
   ) async {
     final db = await database;
-    return await db.insert(_assessmentTableName, {
+    final id = await db.insert(_assessmentTableName, {
       _assessmentAssessmentColumnName: assessmentName,
       _assessmentCourseCodeColumnName: courseCode,
       _assessmentDueDateColumnName: dueDate?.toIso8601String(),
       _assessmentGradeColumnName: grade,
       _assessmentWeightColumnName: weight,
     });
+    _resyncNotifications(); // course code appears in reminder titles
+    return id;
   }
 
   //gets the list of assessments
@@ -235,7 +247,7 @@ class DatabaseService {
   //updates the assessment based on assessment id
   Future<int> updateAssessment(Assessment assessment) async {
     final db = await database;
-    return await db.update(
+    final result = await db.update(
       _assessmentTableName,
       {
         _assessmentAssessmentColumnName: assessment.name,
@@ -246,15 +258,19 @@ class DatabaseService {
       where: '$_assessmentIdColumnName = ?',
       whereArgs: [assessment.id],
     );
+    _resyncNotifications(); // due date or grade may have changed
+    return result;
   }
 
   //delete an assessment based on id
   Future<int> deleteAssessment(Assessment assessment) async {
     final db = await database;
-    return await db.delete(
+    final result = await db.delete(
       _assessmentTableName,
       where: '$_assessmentIdColumnName = ?',
       whereArgs: [assessment.id],
     );
+    _resyncNotifications(); // course code appears in reminder titles
+    return result;
   }
 }
