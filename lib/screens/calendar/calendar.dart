@@ -64,8 +64,7 @@ class CalendarUIState extends State<CalendarUI> {
               //Export button
               TextButton(
                 onPressed: () {
-                  //TODO: Implement a way to export the calendar to google calendar
-                  exportPopup(context);
+                  exportPopup(context, appointments);
                 },
                 child: const Text('Export'),
               ),
