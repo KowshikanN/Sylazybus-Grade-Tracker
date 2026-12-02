@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data_models/course.dart';
+import '../../data_models/course_model.dart';
 
 class AssessmentFormScreen extends StatefulWidget {
   final Assessment? existing; // null = adding, not null = editing

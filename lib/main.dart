@@ -1,12 +1,22 @@
 import 'package:flutter/material.dart';
 
+import 'services/notification_service.dart';
 import 'theme/application_theme.dart';
 
 // scaffold screen import
 import 'screens/main_scaffold.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Set up notifications + ask permission, then schedule from the DB
+  await NotificationService.instance.init();
+  NotificationService.instance
+      .syncNotifications(); // no await, don't slow startup
+
+  // // TEMPORARY TEST: remove after it works
+  // NotificationService.instance.testReminder(seconds: 10);
+
   runApp(const SylazybusPlannerApp());
 }
 
