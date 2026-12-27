@@ -1,93 +1,67 @@
 # Sylazybus
 
+> **Syllabus + Lazy** — An academic document scanner, deadline planner, and grade management app built in Flutter for Android.
 
+Developed as a course project for **CIS\*4030 (Mobile Computing)** at the University of Guelph.
 
-## Getting started
+---
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Architecture & Data Flow
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+```mermaid
+flowchart TD
+    A["Course Syllabus Input<br/>Camera Photo · Gallery Image · PDF"] --> B["Two-Stage Extraction Pipeline<br/>ML Kit OCR + Regex Fallback → Gemini LLM"]
+    B --> C["Review & Edit Screen<br/>User Verification"]
+    C --> D[("Local SQLite Database<br/>sqflite · course_model.dart")]
 
-## Add your files
+    D --> E["Scanner Tab<br/>Imported Course List"]
+    D --> F["Calendar Tab<br/>Syncfusion Grid & 24h Alerts"]
+    D --> G["Grade Tracker Tab<br/>Weighted Averages & Final Calculator"]
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
+    F --> H["Device Calendar Export<br/>device_calendar · TZDateTime → Google Calendar"]
+    D --> I["Local Notifications<br/>POST_NOTIFICATIONS · RECEIVE_BOOT_COMPLETED"]
 ```
-cd existing_repo
-git remote add origin https://gitlab.socs.uoguelph.ca/f26-cis4030-projects/group12/sylazybus.git
-git branch -M main
-git push -uf origin main
+
+---
+
+## Key Features
+
+- **Syllabus Scanning & Review:** Capture a photo, choose an image from the gallery, or upload a PDF; extract course codes, assessment names, due dates, and weights via ML Kit OCR/regex and Gemini, then review and edit entries before saving.
+- **Persistent Local Database:** Stores courses and assessments on-device using `sqflite` (`course_model.dart`) so data persists across restarts and stays synchronized across tabs.
+- **Interactive Calendar & Device Export:** Colour-coded `syncfusion_flutter_calendar` view with tap-to-inspect details, upcoming 24-hour assessment reminders, and export to the device's native calendar (`device_calendar` with `TZDateTime` conversion and runtime permission checks).
+- **Grade Tracker & Final Calculator:** Add or update courses and marks, calculate running weighted averages automatically, and compute the score required on a final exam to reach a target grade.
+- **Local Notifications:** Schedules deadline reminders and supports re-registration after device reboots (`POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`).
+
+---
+
+## Tech Stack & Dependencies
+
+- **Framework:** Flutter (Dart SDK `>=3.12.0 <4.0.0`), targeting Android
+- **OCR & AI:** `google_mlkit_text_recognition`, `google_generative_ai`, `pdfx`, `image_picker`, `file_selector`
+- **Storage:** `sqflite`, `path`, `path_provider`
+- **Calendar & Export:** `syncfusion_flutter_calendar`, `device_calendar`, `timezone` (using `dependency_overrides` for `timezone` to resolve version constraints alongside `syncfusion_flutter_calendar`)
+
+---
+
+## Setup & Running
+
+1. Create a `.env` file in the project root with your Gemini API key (keep `.env` out of Git).
+2. Install dependencies and run with your environment file:
+
+```powershell
+flutter pub get
+flutter run --dart-define-from-file=.env
 ```
 
-## Integrate with your tools
+Android permissions configured in `android/app/src/main/AndroidManifest.xml`: `CAMERA`, `READ_EXTERNAL_STORAGE` (up to SDK 32), `READ_MEDIA_IMAGES`, `READ_CALENDAR`, `WRITE_CALENDAR`, `POST_NOTIFICATIONS`, and `RECEIVE_BOOT_COMPLETED`.
 
-* [Set up project integrations](https://gitlab.socs.uoguelph.ca/f26-cis4030-projects/group12/sylazybus/-/settings/integrations)
+---
 
-## Collaborate with your team
+## Course & Credits
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+This application was created as a **course project for CIS\*4030 (Mobile Computing)** at the University of Guelph.
 
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- **Kowshikan Naveendran**
+- **Kyle Kornelson**
+- **Mashrur Chowdhury**
+- **Taaha Saleem**
